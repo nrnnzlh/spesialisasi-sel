@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorium Spesialisasi Sel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,800;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0B2B29;
+    --bg-deep2:#0E332F;
+    --bg-card:#123B37;
+    --bg-card2:#164742;
+    --line:#2A5850;
+    --animal:#FF6F59;
+    --animal-dim:#3A2621;
+    --plant:#8FC15E;
+    --plant-dim:#233A1C;
+    --gold:#F4B942;
+    --cream:#F5F1E8;
+    --muted:#9FC8C0;
+    --wrong:#E14F4F;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse at 50% -10%, var(--bg-deep2), var(--bg-deep) 60%);
+    color:var(--cream);
+    font-family:'Nunito',sans-serif;
+    min-height:100vh;
+    padding:24px 16px 60px;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:880px;margin:0 auto;}
+  h1,h2,h3{font-family:'Fredoka',sans-serif;margin:0;}
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  /* progress rail */
+  .rail{
+    display:flex;
+    gap:6px;
+    margin-bottom:28px;
+    max-width:520px;
+    margin-left:auto;margin-right:auto;
+  }
+  .rail-dot{
+    flex:1;
+    height:6px;
+    border-radius:4px;
+    background:var(--line);
+    transition:background .4s ease;
+  }
+  .rail-dot.done{background:var(--gold);}
+  .rail-dot.active{background:var(--cream);}
+
+  section{display:none;animation:fadeIn .5s ease;}
+  section.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- HERO ---------- */
+  .hero{text-align:center;padding:12px 0 8px;}
+  .stemblob-holder{
+    width:180px;height:180px;margin:0 auto 8px;
+    position:relative;
+  }
+  .hero h1{font-size:38px;color:var(--cream);line-height:1.1;}
+  .hero h1 span{color:var(--gold);}
+  .hero p{color:var(--muted);font-size:16px;max-width:460px;margin:14px auto 28px;line-height:1.6;}
+
+  .btn{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:16px;
+    color:var(--bg-deep);
+    background:var(--gold);
+    border:none;
+    padding:14px 32px;
+    border-radius:100px;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 4px 0 #b8862a;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b8862a;}
+  .btn.secondary{
+    background:transparent;
+    color:var(--cream);
+    border:2px solid var(--line);
+    box-shadow:none;
+    padding:12px 30px;
+  }
+  .btn.secondary:hover{border-color:var(--gold);color:var(--gold);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:0 4px 0 #b8862a;}
+
+  .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
+
+  /* ---------- MATERI ---------- */
+  .card{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:26px 24px;
+  }
+  .materi-head{margin-bottom:16px;}
+  .materi-head h2{font-size:26px;color:var(--cream);margin-bottom:6px;}
+  .materi-body{color:var(--cream);font-size:16px;line-height:1.75;}
+  .materi-body b{color:var(--gold);font-weight:800;}
+
+  .flow{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:26px 0 6px;
+  }
+  .flow-node{
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    width:104px;
+  }
+  .flow-node .shape{width:56px;height:56px;}
+  .flow-node span{font-size:12px;color:var(--muted);text-align:center;line-height:1.3;}
+  .flow-arrow{color:var(--gold);font-size:22px;margin:0 -2px;}
+
+  /* ---------- FLIP CARDS ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:16px;
+    margin-top:20px;
+  }
+  .flip-card{
+    perspective:1200px;
+    height:210px;
+    cursor:pointer;
+  }
+  .flip-inner{
+    position:relative;width:100%;height:100%;
+    transition:transform .55s cubic-bezier(.4,.2,.2,1);
+    transform-style:preserve-3d;
+  }
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+  .flip-face{
+    position:absolute;inset:0;
+    backface-visibility:hidden;
+    border-radius:16px;
+    padding:16px;
+    display:flex;flex-direction:column;
+    border:1px solid var(--line);
+  }
+  .flip-front{
+    background:var(--bg-card2);
+    align-items:center;justify-content:center;gap:10px;
+    text-align:center;
+  }
+  .flip-front .shape{width:64px;height:64px;}
+  .flip-front b{font-family:'Fredoka',sans-serif;font-size:15px;color:var(--cream);}
+  .flip-front .tap-hint{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;}
+  .flip-back{
+    transform:rotateY(180deg);
+    justify-content:center;
+    font-size:13px;
+    line-height:1.55;
+    color:var(--cream);
+  }
+  .flip-back b{display:block;font-family:'Fredoka',sans-serif;font-size:14px;margin-bottom:6px;}
+  .card-animal .flip-front{border-top:3px solid var(--animal);}
+  .card-plant .flip-front{border-top:3px solid var(--plant);}
+  .card-animal .flip-back b{color:var(--animal);}
+  .card-plant .flip-back b{color:var(--plant);}
+
+  .section-title{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+  .pill{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:100px;
+    letter-spacing:1px;
+  }
+  .pill-animal{background:var(--animal-dim);color:var(--animal);}
+  .pill-plant{background:var(--plant-dim);color:var(--plant);}
+  .section-sub{color:var(--muted);font-size:14px;margin-bottom:6px;}
+
+  /* ---------- QUIZ ---------- */
+  .quiz-top{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:18px;flex-wrap:wrap;gap:10px;
+  }
+  .lives{display:flex;gap:6px;}
+  .life-dot{
+    width:16px;height:16px;border-radius:50%;
+    background:var(--animal);
+    transition:background .3s, transform .3s;
+  }
+  .life-dot.lost{background:var(--line);transform:scale(.7);}
+  .score-box{
+    font-family:'Space Mono',monospace;
+    font-size:14px;color:var(--gold);
+  }
+  .qbar{
+    height:6px;background:var(--line);border-radius:4px;margin-bottom:22px;overflow:hidden;
+  }
+  .qbar-fill{height:100%;background:var(--gold);transition:width .4s ease;}
+  .qnum{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:8px;letter-spacing:1px;}
+  .qtext{font-size:19px;font-family:'Fredoka',sans-serif;color:var(--cream);margin-bottom:20px;line-height:1.4;}
+  .qtag{
+    display:inline-block;font-family:'Space Mono',monospace;font-size:11px;
+    letter-spacing:1px;padding:4px 10px;border-radius:100px;margin-bottom:10px;
+  }
+  .qtag-analisis{background:var(--plant-dim);color:var(--plant);}
+  .qtag-recall{background:var(--bg-card2);color:var(--muted);border:1px solid var(--line);}
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    background:var(--bg-card2);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    text-align:left;
+    color:var(--cream);
+    font-size:15px;
+    font-family:'Nunito',sans-serif;
+    cursor:pointer;
+    transition:border-color .2s, background .2s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--gold);}
+  .opt.correct{background:var(--plant-dim);border-color:var(--plant);color:var(--plant);}
+  .opt.wrong{background:var(--animal-dim);border-color:var(--wrong);color:var(--wrong);}
+  .opt:disabled{cursor:default;}
+  .feedback{
+    margin-top:16px;font-size:14px;line-height:1.6;color:var(--muted);
+    background:var(--bg-deep2);border-radius:12px;padding:14px 16px;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback b{color:var(--gold);}
+
+  /* ---------- HASIL ---------- */
+  .result{text-align:center;padding:20px 0;}
+  .result .badge-ring{
+    width:140px;height:140px;margin:0 auto 18px;border-radius:50%;
+    border:6px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;
+  }
+  .result .badge-ring .num{font-family:'Space Mono',monospace;font-size:34px;color:var(--gold);}
+  .result .badge-ring .den{font-family:'Space Mono',monospace;font-size:13px;color:var(--muted);}
+  .result h2{font-size:26px;margin-bottom:8px;}
+  .result p{color:var(--muted);max-width:400px;margin:0 auto 20px;line-height:1.6;}
+
+  footer.nav-bottom{
+    display:flex;justify-content:space-between;margin-top:28px;
+  }
+
+  .student-form{
+    max-width:340px;margin:0 auto;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .student-form input{
+    font-family:'Nunito',sans-serif;
+    font-size:15px;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    background:var(--bg-card2);
+    color:var(--cream);
+    outline:none;
+  }
+  .student-form input::placeholder{color:var(--muted);}
+  .student-form input:focus{border-color:var(--gold);}
+  .student-form input.invalid{border-color:var(--wrong);}
+  .form-hint{font-size:12px;color:var(--muted);}
+  .form-hint.error{color:var(--wrong);}
+
+  .send-status{
+    margin-top:14px;font-size:13px;font-family:'Space Mono',monospace;
+    color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .send-status.ok{color:var(--plant);}
+  .send-status.fail{color:var(--wrong);}
+  .copy-box{
+    margin-top:16px;background:var(--bg-deep2);border-radius:12px;padding:14px 16px;
+    font-size:13px;color:var(--muted);display:none;
+  }
+  .copy-box.show{display:block;}
+  .copy-box textarea{
+    width:100%;background:transparent;border:1px solid var(--line);border-radius:8px;
+    color:var(--cream);font-family:'Space Mono',monospace;font-size:12px;padding:8px;
+    margin-top:8px;resize:none;
+  }
+
+  @media(max-width:520px){
+    .hero h1{font-size:30px;}
+    .flow-node{width:82px;}
+    .flow-arrow{display:none;}
+    .flow{gap:14px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="rail" id="rail"></div>
+
+  <!-- ============ 1. HERO ============ -->
+  <section class="active" data-step="0">
+    <div class="hero">
+      <div class="stemblob-holder">
+        <svg viewBox="0 0 180 180" width="100%" height="100%">
+          <circle cx="90" cy="90" r="52" fill="#F4B942" opacity="0.15"/>
+          <path id="morphBlob" fill="#F4B942">
+            <animate attributeName="d" dur="6s" repeatCount="indefinite"
+              values="
+              M90,40 C120,40 140,60 140,90 C140,120 120,140 90,140 C60,140 40,120 40,90 C40,60 60,40 90,40 Z;
+              M90,38 C118,44 146,58 142,90 C138,122 112,142 88,140 C58,138 40,116 42,88 C44,60 66,32 90,38 Z;
+              M92,42 C122,38 138,64 138,92 C138,118 116,138 88,140 C56,142 40,114 42,86 C44,58 68,46 92,42 Z;
+              M90,40 C120,40 140,60 140,90 C140,120 120,140 90,140 C60,140 40,120 40,90 C40,60 60,40 90,40 Z"/>
+          </path>
+          <circle cx="90" cy="90" r="14" fill="#0B2B29" opacity="0.5"/>
+        </svg>
+      </div>
+      <span class="eyebrow">Bab 1 &middot; IPA Kelas 8 SMP</span>
+      <h1>Laboratorium<br><span>Spesialisasi Sel</span></h1>
+      <p>Satu sel awal bisa berubah bentuk jadi puluhan jenis sel berbeda. Yuk selidiki bagaimana sel &ldquo;memilih pekerjaannya&rdquo; masing-masing lewat kartu, jelajah, dan kuis seru ini.</p>
+
+      <div class="student-form">
+        <input type="text" id="studentName" placeholder="Nama lengkap" autocomplete="off">
+        <input type="text" id="studentClass" placeholder="Kelas (contoh: 8J)" autocomplete="off">
+        <span class="form-hint" id="formHint">Isi nama &amp; kelas dulu ya, supaya nilaimu bisa tercatat.</span>
+      </div>
+
+      <button class="btn" onclick="checkAndStart()">Mulai eksplorasi &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. MATERI ============ -->
+  <section data-step="1">
+    <div class="card">
+      <div class="materi-head">
+        <span class="eyebrow">Konsep dasar</span>
+        <h2>Apa itu spesialisasi sel?</h2>
+      </div>
+      <div class="materi-body">
+        <p><b>Spesialisasi sel (diferensiasi sel)</b> adalah proses sel mengubah bentuk dan strukturnya agar cocok dengan tugas khususnya di dalam tubuh makhluk hidup.</p>
+        <p>Semua makhluk hidup multiseluler (bersel banyak) berawal dari <b>satu sel</b> hasil pembuahan. Sel ini terus membelah diri, dan seiring waktu, sel-sel hasil pembelahan itu <b>berspesialisasi</b> &mdash; berubah bentuk dan fungsi sesuai &ldquo;tugas&rdquo; yang akan mereka jalankan seumur hidup.</p>
+        <p>Contohnya: sel yang akan menghantar sinyal listrik berubah jadi panjang dan bercabang (sel saraf), sedangkan sel yang akan mengangkut oksigen berubah jadi bentuk cakram pipih (sel darah merah).</p>
+      </div>
+
+      <div class="flow">
+        <div class="flow-node">
+          <svg class="shape" viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="none" stroke="#F4B942" stroke-width="2.5"/><circle cx="30" cy="30" r="8" fill="#F4B942"/></svg>
+          <span>Sel awal (belum terspesialisasi)</span>
+        </div>
+        <div class="flow-arrow">&#8594;</div>
+        <div class="flow-node">
+          <svg class="shape" viewBox="0 0 60 60"><ellipse cx="30" cy="30" rx="22" ry="26" fill="none" stroke="#FF6F59" stroke-width="2.5"/><circle cx="30" cy="30" r="11" fill="none" stroke="#FF6F59" stroke-width="2"/></svg>
+          <span>Sel darah merah (hewan)</span>
+        </div>
+        <div class="flow-node">
+          <svg class="shape" viewBox="0 0 60 60"><circle cx="30" cy="34" r="10" fill="#FF6F59"/><line x1="20" y1="30" x2="6" y2="18" stroke="#FF6F59" stroke-width="2"/><line x1="40" y1="30" x2="54" y2="18" stroke="#FF6F59" stroke-width="2"/><line x1="30" y1="24" x2="30" y2="6" stroke="#FF6F59" stroke-width="2"/></svg>
+          <span>Sel saraf (hewan)</span>
+        </div>
+        <div class="flow-node">
+          <svg class="shape" viewBox="0 0 60 60"><rect x="20" y="8" width="20" height="44" rx="4" fill="none" stroke="#8FC15E" stroke-width="2.5"/><circle cx="26" cy="18" r="2.5" fill="#8FC15E"/><circle cx="34" cy="24" r="2.5" fill="#8FC15E"/><circle cx="26" cy="32" r="2.5" fill="#8FC15E"/><circle cx="34" cy="40" r="2.5" fill="#8FC15E"/></svg>
+          <span>Sel palisade (tumbuhan)</span>
+        </div>
+      </div>
+    </div>
+    <footer class="nav-bottom">
+      <button class="btn secondary" onclick="goTo(0)">&larr; Kembali</button>
+      <button class="btn" onclick="goTo(2)">Lanjut: Sel hewan &rarr;</button>
+    </footer>
+  </section>
+
+  <!-- ============ 3. SEL HEWAN ============ -->
+  <section data-step="2">
+    <div class="section-title">
+      <span class="pill pill-animal">SEL HEWAN</span>
+    </div>
+    <h2 style="font-size:24px;margin-bottom:4px;">Jelajah sel hewan yang terspesialisasi</h2>
+    <p class="section-sub">Ketuk tiap kartu untuk melihat fungsinya.</p>
+    <div class="grid" id="animalGrid"></div>
+    <footer class="nav-bottom">
+      <button class="btn secondary" onclick="goTo(1)">&larr; Kembali</button>
+      <button class="btn" onclick="goTo(3)">Lanjut: Sel tumbuhan &rarr;</button>
+    </footer>
+  </section>
+
+  <!-- ============ 4. SEL TUMBUHAN ============ -->
+  <section data-step="3">
+    <div class="section-title">
+      <span class="pill pill-plant">SEL TUMBUHAN</span>
+    </div>
+    <h2 style="font-size:24px;margin-bottom:4px;">Jelajah sel tumbuhan yang terspesialisasi</h2>
+    <p class="section-sub">Ketuk tiap kartu untuk melihat fungsinya.</p>
+    <div class="grid" id="plantGrid"></div>
+    <footer class="nav-bottom">
+      <button class="btn secondary" onclick="goTo(2)">&larr; Kembali</button>
+      <button class="btn" onclick="startQuiz()">Mulai kuis &rarr;</button>
+    </footer>
+  </section>
+
+  <!-- ============ 5. KUIS ============ -->
+  <section data-step="4">
+    <div class="card">
+      <div class="quiz-top">
+        <div class="lives" id="lives"></div>
+        <div class="score-box" id="scoreBox">SKOR: 0</div>
+      </div>
+      <div class="qbar"><div class="qbar-fill" id="qbarFill"></div></div>
+      <div class="qnum" id="qnum">SOAL 1 / 10</div>
+      <span class="qtag" id="qtag"></span>
+      <div class="qtext" id="qtext"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <footer class="nav-bottom">
+      <button class="btn secondary" onclick="goTo(3)">&larr; Materi tumbuhan</button>
+      <button class="btn" id="nextBtn" style="visibility:hidden;" onclick="nextQuestion()">Lanjut &rarr;</button>
+    </footer>
+  </section>
+
+  <!-- ============ 6. HASIL ============ -->
+  <section data-step="5">
+    <div class="card result">
+      <div class="badge-ring">
+        <span class="num" id="finalScore">0</span>
+        <span class="den" id="finalDen">/ 14 BENAR</span>
+      </div>
+      <h2 id="badgeTitle">Peneliti Sel</h2>
+      <p id="badgeText">Kamu sudah paham dasar spesialisasi sel!</p>
+      <div class="send-status" id="sendStatus">Mengirim nilai ke guru&hellip;</div>
+      <div class="copy-box" id="copyBox">
+        Tidak ada koneksi internet? Salin teks di bawah dan kirim manual ke gurumu.
+        <textarea id="copyText" rows="2" readonly></textarea>
+        <button class="btn secondary" style="margin-top:10px;padding:8px 20px;font-size:13px;" onclick="copyResultText()">Salin teks</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="goTo(1)">Ulas materi</button>
+        <button class="btn" onclick="startQuiz()">Main kuis lagi</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+<form id="gformSubmit" method="POST" target="hidden_iframe"
+  action="https://docs.google.com/forms/d/e/1FAIpQLSddD8Cr3jvOqUapf1vpDvE1_Kwg6ju8Zz2TqCHmNM1qxa9x5Q/formResponse"
+  style="display:none;">
+  <input type="text" name="entry.1349719695" id="gfNama">
+  <input type="text" name="entry.523970230" id="gfKelas">
+  <input type="text" name="entry.889289972" id="gfSkor">
+  <input type="text" name="entry.1937532698" id="gfPredikat">
+</form>
+
+<script>
+/* ---------------- DATA ---------------- */
+const animalCells = [
+  {
+    name:"Sel saraf (neuron)",
+    fn:"Berbentuk panjang dan bercabang (dendrit &amp; akson) agar bisa menghantarkan sinyal listrik dari satu bagian tubuh ke bagian lain secepat mungkin.",
+    shape:`<circle cx="30" cy="36" r="9" fill="#FF6F59"/><line x1="22" y1="32" x2="8" y2="18" stroke="#FF6F59" stroke-width="2"/><line x1="38" y1="32" x2="52" y2="18" stroke="#FF6F59" stroke-width="2"/><line x1="30" y1="27" x2="30" y2="10" stroke="#FF6F59" stroke-width="2"/><line x1="36" y1="42" x2="54" y2="50" stroke="#FF6F59" stroke-width="2"/><circle cx="55" cy="51" r="2" fill="#FF6F59"/>`
+  },
+  {
+    name:"Sel darah merah (eritrosit)",
+    fn:"Berbentuk bikonkaf (cekung di dua sisi) dan tidak berinti, sehingga lebih banyak ruang untuk mengikat oksigen dan lentur saat melewati pembuluh darah sempit.",
+    shape:`<ellipse cx="30" cy="30" rx="23" ry="15" fill="none" stroke="#FF6F59" stroke-width="3"/><ellipse cx="30" cy="30" rx="12" ry="8" fill="none" stroke="#FF6F59" stroke-width="2"/>`
+  },
+  {
+    name:"Sel otot",
+    fn:"Berbentuk memanjang berserat dan mengandung banyak protein (aktin &amp; miosin) yang dapat memendek-memanjang, sehingga menghasilkan gerakan/kontraksi.",
+    shape:`<rect x="10" y="24" width="40" height="12" rx="6" fill="none" stroke="#FF6F59" stroke-width="2.5"/><line x1="14" y1="24" x2="14" y2="36" stroke="#FF6F59" stroke-width="1.5"/><line x1="22" y1="24" x2="22" y2="36" stroke="#FF6F59" stroke-width="1.5"/><line x1="30" y1="24" x2="30" y2="36" stroke="#FF6F59" stroke-width="1.5"/><line x1="38" y1="24" x2="38" y2="36" stroke="#FF6F59" stroke-width="1.5"/><line x1="46" y1="24" x2="46" y2="36" stroke="#FF6F59" stroke-width="1.5"/>`
+  },
+  {
+    name:"Sel epitel (kulit)",
+    fn:"Berbentuk pipih dan tersusun sangat rapat satu sama lain, membentuk lapisan pelindung permukaan tubuh dari kuman dan kekeringan.",
+    shape:`<rect x="8" y="22" width="14" height="14" fill="none" stroke="#FF6F59" stroke-width="2"/><rect x="23" y="22" width="14" height="14" fill="none" stroke="#FF6F59" stroke-width="2"/><rect x="38" y="22" width="14" height="14" fill="none" stroke="#FF6F59" stroke-width="2"/><rect x="8" y="37" width="14" height="14" fill="none" stroke="#FF6F59" stroke-width="2"/><rect x="23" y="37" width="14" height="14" fill="none" stroke="#FF6F59" stroke-width="2"/><rect x="38" y="37" width="14" height="14" fill="none" stroke="#FF6F59" stroke-width="2"/>`
+  },
+  {
+    name:"Sel sperma",
+    fn:"Memiliki kepala dan ekor (flagela) panjang yang bergerak seperti cambuk, sehingga sel ini bisa berenang menuju sel telur untuk pembuahan.",
+    shape:`<ellipse cx="20" cy="30" rx="9" ry="7" fill="#FF6F59"/><path d="M28,30 Q40,20 50,30 Q40,40 30,32" fill="none" stroke="#FF6F59" stroke-width="2"/>`
+  }
+];
+
+const plantCells = [
+  {
+    name:"Sel rambut akar",
+    fn:"Memiliki tonjolan tipis dan panjang yang memperluas permukaan sel, sehingga penyerapan air dan mineral dari tanah menjadi lebih maksimal.",
+    shape:`<rect x="20" y="30" width="20" height="16" fill="none" stroke="#8FC15E" stroke-width="2.5"/><path d="M30,30 Q28,14 24,4" fill="none" stroke="#8FC15E" stroke-width="2"/>`
+  },
+  {
+    name:"Sel xilem",
+    fn:"Berbentuk tabung berdinding tebal dan mengeras (mengandung lignin); sel ini mati saat dewasa dan berfungsi mengangkut air &amp; mineral dari akar ke daun.",
+    shape:`<rect x="14" y="10" width="32" height="10" rx="2" fill="none" stroke="#8FC15E" stroke-width="2"/><rect x="14" y="25" width="32" height="10" rx="2" fill="none" stroke="#8FC15E" stroke-width="2"/><rect x="14" y="40" width="32" height="10" rx="2" fill="none" stroke="#8FC15E" stroke-width="2"/>`
+  },
+  {
+    name:"Sel floem",
+    fn:"Sel hidup yang tersusun seperti pembuluh dengan sekat berpori (sieve plate); berfungsi mengangkut hasil fotosintesis (gula) ke seluruh bagian tumbuhan.",
+    shape:`<ellipse cx="30" cy="16" rx="16" ry="9" fill="none" stroke="#8FC15E" stroke-width="2"/><line x1="16" y1="25" x2="44" y2="25" stroke="#8FC15E" stroke-width="1.5"/><ellipse cx="30" cy="34" rx="16" ry="9" fill="none" stroke="#8FC15E" stroke-width="2"/><line x1="16" y1="43" x2="44" y2="43" stroke="#8FC15E" stroke-width="1.5"/><ellipse cx="30" cy="52" rx="16" ry="9" fill="none" stroke="#8FC15E" stroke-width="2"/>`
+  },
+  {
+    name:"Sel palisade (mesofil daun)",
+    fn:"Berbentuk memanjang tegak dan padat kloroplas; tersusun rapat di bagian atas daun agar dapat menangkap cahaya matahari secara maksimal untuk fotosintesis.",
+    shape:`<rect x="12" y="8" width="12" height="44" rx="3" fill="none" stroke="#8FC15E" stroke-width="2"/><rect x="26" y="8" width="12" height="44" rx="3" fill="none" stroke="#8FC15E" stroke-width="2"/><rect x="40" y="8" width="12" height="44" rx="3" fill="none" stroke="#8FC15E" stroke-width="2"/><circle cx="18" cy="20" r="2" fill="#8FC15E"/><circle cx="32" cy="26" r="2" fill="#8FC15E"/><circle cx="46" cy="18" r="2" fill="#8FC15E"/><circle cx="18" cy="38" r="2" fill="#8FC15E"/>`
+  },
+  {
+    name:"Sel penjaga stomata",
+    fn:"Sepasang sel berbentuk seperti kacang/ginjal yang mengatur buka-tutup stomata (pori daun) untuk pertukaran gas dan penguapan air.",
+    shape:`<path d="M14,30 Q30,10 46,30 Q30,26 14,30 Z" fill="none" stroke="#8FC15E" stroke-width="2.5"/><path d="M14,30 Q30,50 46,30 Q30,34 14,30 Z" fill="none" stroke="#8FC15E" stroke-width="2.5"/>`
+  }
+];
+
+const questions = [
+  {
+    q:"Apa yang dimaksud dengan spesialisasi (diferensiasi) sel?",
+    options:[
+      "Proses sel membelah diri menjadi dua sel anak",
+      "Proses perubahan bentuk dan fungsi sel agar sesuai dengan tugas khususnya",
+      "Proses sel bergerak dari satu organ ke organ lain",
+      "Proses sel kehilangan seluruh organelnya"
+    ],
+    correct:1,
+    exp:"Spesialisasi sel adalah <b>perubahan bentuk dan fungsi sel</b> agar sesuai dengan tugas khusus yang akan dijalankannya, seperti sel saraf yang jadi panjang bercabang untuk menghantar sinyal."
+  },
+  {
+    q:"Mengapa sel saraf berbentuk panjang dan bercabang?",
+    options:[
+      "Agar dapat berfotosintesis",
+      "Agar dapat menghantarkan sinyal listrik/impuls antar bagian tubuh",
+      "Agar dapat mengangkut oksigen",
+      "Agar dapat menyerap air dari tanah"
+    ],
+    correct:1,
+    exp:"Bentuk panjang dan bercabang (dendrit &amp; akson) pada <b>sel saraf</b> memungkinkan sinyal listrik dihantarkan dengan cepat ke bagian tubuh yang jauh."
+  },
+  {
+    q:"Mengapa sel darah merah (eritrosit) tidak memiliki inti sel?",
+    options:[
+      "Supaya lebih ringan saat terbang",
+      "Supaya ada lebih banyak ruang untuk mengikat oksigen",
+      "Supaya bisa berfotosintesis lebih baik",
+      "Supaya dapat membelah lebih cepat"
+    ],
+    correct:1,
+    exp:"Tanpa inti sel, bagian dalam eritrosit punya <b>lebih banyak ruang untuk hemoglobin</b> yang mengikat oksigen, dan bentuk bikonkafnya membuatnya lentur di pembuluh sempit."
+  },
+  {
+    q:"Sel otot memiliki bentuk memanjang berserat karena&hellip;",
+    options:[
+      "Berfungsi melindungi permukaan tubuh",
+      "Berfungsi menghantar sinyal saraf",
+      "Mengandung protein aktin dan miosin untuk berkontraksi (bergerak)",
+      "Berfungsi mengangkut air dan mineral"
+    ],
+    correct:2,
+    exp:"Serat-serat protein <b>aktin dan miosin</b> pada sel otot dapat memendek dan memanjang, sehingga menghasilkan gerakan tubuh."
+  },
+  {
+    q:"Apa fungsi utama sel rambut akar pada tumbuhan?",
+    options:[
+      "Mengangkut hasil fotosintesis ke seluruh tubuh",
+      "Melindungi permukaan daun",
+      "Memperluas permukaan penyerapan air dan mineral dari tanah",
+      "Mengatur buka-tutup stomata"
+    ],
+    correct:2,
+    exp:"Tonjolan panjang dan tipis pada <b>sel rambut akar</b> memperluas bidang penyerapan sehingga air dan mineral dari tanah lebih banyak yang bisa diserap."
+  },
+  {
+    q:"Apa perbedaan utama antara sel xilem dan sel floem?",
+    options:[
+      "Xilem mengangkut air &amp; mineral (sel mati), floem mengangkut hasil fotosintesis (sel hidup)",
+      "Xilem berfotosintesis, floem tidak",
+      "Xilem hanya ada di akar, floem hanya ada di daun",
+      "Tidak ada perbedaan, keduanya sama persis"
+    ],
+    correct:0,
+    exp:"<b>Xilem</b> adalah sel mati berdinding tebal untuk mengangkut air &amp; mineral dari akar ke daun. <b>Floem</b> adalah sel hidup yang mengangkut hasil fotosintesis (gula) ke seluruh tumbuhan."
+  },
+  {
+    q:"Mengapa sel palisade pada daun banyak mengandung kloroplas?",
+    options:[
+      "Untuk menyimpan cadangan air",
+      "Untuk memaksimalkan penangkapan cahaya saat fotosintesis",
+      "Untuk mengangkut mineral dari akar",
+      "Untuk membantu penyerbukan"
+    ],
+    correct:1,
+    exp:"Sel palisade tersusun rapat di bagian atas daun dan padat kloroplas agar dapat <b>menangkap cahaya matahari semaksimal mungkin</b> untuk proses fotosintesis."
+  },
+  {
+    q:"Apa fungsi sepasang sel penjaga (guard cells) pada stomata?",
+    options:[
+      "Mengangkut air dari akar ke daun",
+      "Menghantarkan sinyal listrik",
+      "Mengatur buka-tutup pori daun untuk pertukaran gas dan penguapan air",
+      "Melekatkan sel-sel epidermis daun"
+    ],
+    correct:2,
+    exp:"Sel penjaga stomata berbentuk seperti kacang dan bekerja berpasangan untuk <b>membuka dan menutup pori (stomata)</b>, mengatur pertukaran gas serta penguapan air."
+  },
+  {
+    q:"Manakah pasangan berikut yang benar-benar merupakan sel hewan?",
+    options:[
+      "Sel xilem dan sel floem",
+      "Sel saraf dan sel otot",
+      "Sel palisade dan sel rambut akar",
+      "Sel penjaga stomata dan sel floem"
+    ],
+    correct:1,
+    exp:"<b>Sel saraf</b> dan <b>sel otot</b> adalah contoh sel hewan yang terspesialisasi untuk menghantar sinyal dan menghasilkan gerakan."
+  },
+  {
+    q:"Manakah pasangan berikut yang benar-benar merupakan sel tumbuhan?",
+    options:[
+      "Sel darah merah dan sel otot",
+      "Sel saraf dan sel sperma",
+      "Sel xilem dan sel palisade",
+      "Sel epitel dan sel saraf"
+    ],
+    correct:2,
+    exp:"<b>Sel xilem</b> (pengangkut air) dan <b>sel palisade</b> (fotosintesis) adalah contoh sel tumbuhan yang terspesialisasi."
+  },
+  {
+    type:'analisis',
+    q:"Bayangkan ada sel darah merah yang tiba-tiba memiliki inti sel besar dan berbentuk bulat penuh (bukan bikonkaf). Apa dampak yang paling mungkin terjadi?",
+    options:[
+      "Sel akan mampu mengangkut oksigen lebih banyak dari biasanya",
+      "Ruang untuk hemoglobin berkurang, sehingga kemampuan mengikat oksigen menurun",
+      "Sel akan otomatis berubah fungsi menjadi sel otot",
+      "Tidak ada perubahan apa pun karena inti sel tidak memengaruhi fungsi sel"
+    ],
+    correct:1,
+    exp:"Inti sel yang besar akan mengambil ruang yang seharusnya dipakai untuk hemoglobin, sehingga jumlah oksigen yang bisa diikat sel tersebut menurun. Ini menunjukkan bagaimana <b>bentuk sel berkaitan erat dengan fungsinya</b>."
+  },
+  {
+    type:'analisis',
+    q:"Seorang siswa mengamati daun: sel di bagian atas tersusun sangat rapat dan penuh kloroplas, sedangkan sel di bagian bawah tersusun renggang dengan banyak rongga udara. Kesimpulan apa yang paling tepat?",
+    options:[
+      "Sel bagian atas (palisade) berspesialisasi untuk fotosintesis, sel bagian bawah (spons) untuk pertukaran gas",
+      "Kedua jenis sel tersebut memiliki fungsi yang sama persis",
+      "Sel bagian bawah lebih penting karena jumlahnya lebih banyak",
+      "Susunan sel tidak ada kaitannya dengan fungsi daun"
+    ],
+    correct:0,
+    exp:"Perbedaan susunan mencerminkan pembagian tugas: sel <b>palisade</b> rapat dan padat kloroplas untuk menangkap cahaya, sedangkan sel <b>spons</b> renggang untuk menyediakan rongga udara bagi pertukaran gas (CO&#8322; dan O&#8322;)."
+  },
+  {
+    type:'analisis',
+    q:"Sel saraf dan sel otot sama-sama termasuk sel hewan, tetapi bentuknya sangat berbeda. Apa yang paling mendasari perbedaan bentuk ini?",
+    options:[
+      "Sel saraf dan sel otot sebenarnya berasal dari makhluk hidup yang berbeda",
+      "Bentuk sel menyesuaikan fungsi khususnya: menghantar sinyal vs menghasilkan gerakan",
+      "Perbedaan bentuk terjadi secara acak tanpa alasan tertentu",
+      "Sel otot sebenarnya adalah sel saraf yang mengalami kerusakan"
+    ],
+    correct:1,
+    exp:"Prinsip dasar spesialisasi sel adalah <b>bentuk mengikuti fungsi</b>. Sel saraf memanjang bercabang untuk menghantar sinyal, sedangkan sel otot memanjang berserat untuk menghasilkan kontraksi/gerakan."
+  },
+  {
+    type:'analisis',
+    q:"Sebuah tanaman ditanam di tanah yang tergenang air sehingga rambut akarnya tidak dapat berkembang optimal. Prediksi apa yang paling mungkin terjadi?",
+    options:[
+      "Tanaman akan tumbuh lebih subur karena air melimpah",
+      "Penyerapan air dan mineral terganggu, sehingga pertumbuhan tanaman bisa terhambat",
+      "Tidak ada pengaruh karena akar bukan bagian penting tanaman",
+      "Tanaman akan langsung berfotosintesis lebih cepat"
+    ],
+    correct:1,
+    exp:"Rambut akar berfungsi memperluas permukaan penyerapan air &amp; mineral. Jika perkembangannya terganggu (misalnya akibat genangan air yang membuat akar kekurangan oksigen), <b>penyerapan air dan mineral berkurang</b> meski air di sekitarnya melimpah."
+  }
+];
+
+/* ---------------- STATE ---------------- */
+let current = 0;
+let qIndex = 0;
+let score = 0;
+let lives = 3;
+let studentName = '';
+let studentClass = '';
+const totalSteps = 6;
+
+function checkAndStart(){
+  const nameEl = document.getElementById('studentName');
+  const classEl = document.getElementById('studentClass');
+  const hint = document.getElementById('formHint');
+  const name = nameEl.value.trim();
+  const kelas = classEl.value.trim();
+  nameEl.classList.remove('invalid');
+  classEl.classList.remove('invalid');
+  if(!name || !kelas){
+    if(!name) nameEl.classList.add('invalid');
+    if(!kelas) classEl.classList.add('invalid');
+    hint.textContent='Nama dan kelas wajib diisi sebelum mulai.';
+    hint.classList.add('error');
+    return;
+  }
+  studentName = name;
+  studentClass = kelas;
+  hint.classList.remove('error');
+  goTo(1);
+}
+
+/* ---------------- NAV ---------------- */
+function buildRail(){
+  const rail = document.getElementById('rail');
+  rail.innerHTML='';
+  for(let i=0;i<totalSteps;i++){
+    const d=document.createElement('div');
+    d.className='rail-dot';
+    rail.appendChild(d);
+  }
+  updateRail();
+}
+function updateRail(){
+  document.querySelectorAll('.rail-dot').forEach((d,i)=>{
+    d.classList.toggle('active', i===current);
+    d.classList.toggle('done', i<current);
+  });
+}
+function goTo(step){
+  current = step;
+  document.querySelectorAll('section').forEach(s=>{
+    s.classList.toggle('active', Number(s.dataset.step)===step);
+  });
+  updateRail();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------------- CARDS ---------------- */
+function buildCards(list, containerId, typeClass){
+  const grid = document.getElementById(containerId);
+  grid.innerHTML='';
+  list.forEach((c,i)=>{
+    const card=document.createElement('div');
+    card.className='flip-card '+typeClass;
+    card.innerHTML=`
+      <div class="flip-inner">
+        <div class="flip-face flip-front">
+          <svg class="shape" viewBox="0 0 60 60">${c.shape}</svg>
+          <b>${c.name}</b>
+          <span class="tap-hint">ketuk untuk lihat fungsi</span>
+        </div>
+        <div class="flip-face flip-back">
+          <b>${c.name}</b>
+          ${c.fn}
+        </div>
+      </div>`;
+    card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+    grid.appendChild(card);
+  });
+}
+
+/* ---------------- QUIZ ---------------- */
+function startQuiz(){
+  qIndex=0; score=0; lives=3;
+  renderLives();
+  renderScore();
+  goTo(4);
+  renderQuestion();
+}
+function renderLives(){
+  const box=document.getElementById('lives');
+  box.innerHTML='';
+  for(let i=0;i<3;i++){
+    const dot=document.createElement('div');
+    dot.className='life-dot'+(i>=lives?' lost':'');
+    box.appendChild(dot);
+  }
+}
+function renderScore(){
+  document.getElementById('scoreBox').textContent='SKOR: '+score;
+}
+function renderQuestion(){
+  const item=questions[qIndex];
+  document.getElementById('qnum').textContent=`SOAL ${qIndex+1} / ${questions.length}`;
+  document.getElementById('qbarFill').style.width=((qIndex)/questions.length*100)+'%';
+  const tag=document.getElementById('qtag');
+  if(item.type==='analisis'){
+    tag.textContent='SOAL ANALISIS';
+    tag.className='qtag qtag-analisis';
+  } else {
+    tag.textContent='PEMAHAMAN KONSEP';
+    tag.className='qtag qtag-recall';
+  }
+  document.getElementById('qtext').innerHTML=item.q;
+  const opts=document.getElementById('options');
+  opts.innerHTML='';
+  item.options.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML=opt;
+    b.onclick=()=>selectAnswer(i);
+    opts.appendChild(b);
+  });
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('feedback').innerHTML='';
+  document.getElementById('nextBtn').style.visibility='hidden';
+}
+function selectAnswer(i){
+  const item=questions[qIndex];
+  const buttons=document.querySelectorAll('.opt');
+  buttons.forEach(b=>b.disabled=true);
+  if(i===item.correct){
+    buttons[i].classList.add('correct');
+    score++;
+  } else {
+    buttons[i].classList.add('wrong');
+    buttons[item.correct].classList.add('correct');
+    lives--;
+    renderLives();
+  }
+  renderScore();
+  const fb=document.getElementById('feedback');
+  fb.innerHTML=item.exp;
+  fb.classList.add('show');
+  document.getElementById('nextBtn').style.visibility='visible';
+
+  if(lives<=0){
+    document.getElementById('nextBtn').textContent='Lihat hasil →';
+    document.getElementById('nextBtn').onclick=showResult;
+  }
+}
+function nextQuestion(){
+  qIndex++;
+  if(qIndex>=questions.length){
+    showResult();
+  } else {
+    document.getElementById('nextBtn').textContent='Lanjut →';
+    document.getElementById('nextBtn').onclick=nextQuestion;
+    renderQuestion();
+  }
+}
+function showResult(){
+  document.getElementById('qbarFill').style.width='100%';
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('finalDen').textContent='/ '+questions.length+' BENAR';
+  const title=document.getElementById('badgeTitle');
+  const text=document.getElementById('badgeText');
+  const percent = Math.round((score/questions.length)*100);
+  let predikat='PEMULA SEL';
+  if(percent>=90){
+    title.textContent='Ahli Sel 🏆';
+    text.textContent='Luar biasa! Kamu memahami spesialisasi sel hewan dan tumbuhan dengan sangat baik, termasuk soal analisisnya.';
+    predikat='AHLI SEL';
+  } else if(percent>=60){
+    title.textContent='Peneliti Sel';
+    text.textContent='Bagus! Pemahamanmu tentang spesialisasi sel sudah cukup kuat. Coba ulang untuk skor sempurna.';
+    predikat='PENELITI SEL';
+  } else {
+    title.textContent='Pemula Sel';
+    text.textContent='Yuk pelajari lagi materi dan kartu sel, lalu coba kuisnya sekali lagi!';
+    predikat='PEMULA SEL';
+  }
+  goTo(5);
+  sendResultToTeacher(studentName, studentClass, percent, predikat);
+}
+
+function sendResultToTeacher(nama, kelas, nilai100, predikat){
+  const status=document.getElementById('sendStatus');
+  const copyBox=document.getElementById('copyBox');
+  status.textContent='Mengirim nilai ke guru\u2026';
+  status.className='send-status';
+  copyBox.classList.remove('show');
+
+  document.getElementById('copyText').value =
+    `Nama: ${nama} | Kelas: ${kelas} | Skor: ${nilai100} | Predikat: ${predikat}`;
+
+  try{
+    document.getElementById('gfNama').value = nama;
+    document.getElementById('gfKelas').value = kelas;
+    document.getElementById('gfSkor').value = nilai100;
+    document.getElementById('gfPredikat').value = predikat;
+    document.getElementById('gformSubmit').submit();
+
+    setTimeout(()=>{
+      status.textContent='Nilai berhasil dikirim ke gurumu \u2713';
+      status.className='send-status ok';
+    }, 1200);
+
+    setTimeout(()=>{
+      copyBox.classList.add('show');
+    }, 4000);
+  } catch(e){
+    status.textContent='Gagal mengirim otomatis. Kirim manual di bawah ini.';
+    status.className='send-status fail';
+    copyBox.classList.add('show');
+  }
+}
+
+function copyResultText(){
+  const ta=document.getElementById('copyText');
+  ta.select();
+  ta.setSelectionRange(0, 99999);
+  try{
+    document.execCommand('copy');
+    const btn=event.target;
+    const old=btn.textContent;
+    btn.textContent='Tersalin!';
+    setTimeout(()=>btn.textContent=old, 1500);
+  }catch(e){}
+}
+
+/* ---------------- INIT ---------------- */
+buildRail();
+buildCards(animalCells,'animalGrid','card-animal');
+buildCards(plantCells,'plantGrid','card-plant');
+</script>
+</body>
+</html>
